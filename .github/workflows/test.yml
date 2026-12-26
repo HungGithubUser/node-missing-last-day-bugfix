@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: With the fix, all tests pass in 5 time zones
+        run: docker compose run --rm --build test
+      - name: Without the fix, only the 4 new tests fail, in each time zone
+        run: |
+          git checkout 71f1984 -- src
+          docker compose run --rm --build test > before.txt || true
+          cat before.txt
+          test "$(grep -c 'pass 9$' before.txt)" = 5
+          test "$(grep -c 'fail 4$' before.txt)" = 5

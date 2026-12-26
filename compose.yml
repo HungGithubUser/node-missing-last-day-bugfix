@@ -1,0 +1,22 @@
+name: moss-and-trowel
+
+services:
+  db:
+    image: postgres:18.7-alpine3.25
+    environment:
+      POSTGRES_PASSWORD: postgres
+    tmpfs: /var/lib/postgresql
+    cpus: 2
+    healthcheck:
+      test: pg_isready -U postgres -h 127.0.0.1
+      interval: 1s
+      retries: 60
+
+  test:
+    build: .
+    cpus: 2
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db/postgres
+    depends_on:
+      db:
+        condition: service_healthy

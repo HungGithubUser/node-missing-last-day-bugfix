@@ -13,7 +13,7 @@ export async function salesPerDay(db: Pool, firstDay: string, lastDay: string): 
             sum(amount_pence)::int as pence
        from sales
       where sold_at >= $1::timestamp at time zone $3
-        and sold_at <= $2::timestamp at time zone $3
+        and sold_at < ($2::date + 1)::timestamp at time zone $3
       group by 1
       order by 1`,
     [firstDay, lastDay, SHOP_TIME_ZONE],
